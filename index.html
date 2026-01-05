@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Divya Craft | Premium Handmade Crafts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- THREE.JS for 3D -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',sans-serif;background:#fefaf5;color:#333;line-height:1.6}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#f5efe0,#e8d6b8);
+  color:#333;
+  text-align:center;
+  padding:30px;
+}
+header h1{font-size:32px;font-weight:600;margin-bottom:5px}
+header p{font-size:16px;color:#666}
+
+/* NAV */
+nav{
+  position:sticky;top:0;
+  background:#fdf7ed;
+  display:flex;
+  justify-content:center;
+  gap:25px;
+  padding:12px 0;
+  z-index:10;
+  box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+nav a{text-decoration:none;color:#333;font-weight:500;transition:.3s}
+nav a:hover{color:#b8955a}
+
+/* PARALLAX HERO */
+.parallax{
+  background-image:url("https://images.unsplash.com/photo-1504198453319-5ce911bafcde");
+  height:300px;
+  background-attachment:fixed;
+  background-position:center;
+  background-size:cover;
+}
+
+/* 3D VIEWER */
+#viewer{
+  width:100%;
+  height:400px;
+  border-radius:20px;
+  background:#000;
+  margin-top:20px;
+}
+
+/* COLOR PICKER */
+.color-picker{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  margin-top:15px;
+}
+.color{
+  width:35px;height:35px;
+  border-radius:50%;
+  cursor:pointer;
+  border:2px solid #fff;
+  transition:.3s;
+}
+.color:hover{transform:scale(1.1)}
+
+/* 3D SLIDER */
+.slider{
+  display:flex;
+  gap:20px;
+  overflow-x:auto;
+  perspective:1000px;
+  padding-bottom:20px;
+  margin-top:30px;
+}
+.slide{
+  min-width:250px;
+  background:#fff;
+  padding:15px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+  transform:rotateY(-10deg);
+  transition:.3s;
+}
+.slide:hover{transform:rotateY(0deg) scale(1.05);}
+.slide img{width:100%;height:180px;object-fit:cover;border-radius:15px}
+
+/* CONTACT */
+.contact{
+  text-align:center;
+  margin:50px 0;
+}
+.contact a{
+  display:block;
+  margin:12px auto;
+  max-width:300px;
+  padding:14px;
+  color:#fff;
+  text-align:center;
+  border-radius:30px;
+  text-decoration:none;
+  font-size:18px;
+}
+.call{background:#007bff}
+.whatsapp{background:#25d366}
+
+/* FOOTER */
+footer{
+  background:#f5e7d5;
+  color:#333;
+  text-align:center;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Divya Craft</h1>
+  <p>Premium Handmade Crafts ✨</p>
+</header>
+
+<nav>
+  <a href="#model">3D Product</a>
+  <a href="#slider">Gallery</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<div class="parallax"></div>
+
+<section id="model">
+<h2 style="text-align:center;margin-bottom:20px;">360° 3D Craft Preview</h2>
+<div id="viewer"></div>
+
+<h3 style="text-align:center;margin-top:20px;">Change Color</h3>
+<div class="color-picker">
+  <div class="color" style="background:#b8955a" onclick="changeColor(0xb8955a)"></div>
+  <div class="color" style="background:#ff6666" onclick="changeColor(0xff6666)"></div>
+  <div class="color" style="background:#66cc99" onclick="changeColor(0x66cc99)"></div>
+  <div class="color" style="background:#ffd700" onclick="changeColor(0xffd700)"></div>
+</div>
+</section>
+
+<section id="slider">
+<h2 style="text-align:center;margin-bottom:20px;">3D Image Slider</h2>
+<div class="slider">
+  <div class="slide"><img src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4"></div>
+  <div class="slide"><img src="https://images.unsplash.com/photo-1602526219046-84f7e9b79d13"></div>
+  <div class="slide"><img src="https://images.unsplash.com/photo-1586864387967-d02ef85d93e8"></div>
+  <div class="slide"><img src="https://images.unsplash.com/photo-1600508774634-4e11d34730e2"></div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<h2>Contact Divya Craft</h2>
+<a href="tel:8778416510" class="call">📞 Call Now</a>
+<a href="https://wa.me/918778416510" class="whatsapp">💬 WhatsApp</a>
+</section>
+
+<footer>
+© 2026 Divya Craft | Premium Handmade Crafts
+</footer>
+
+<script>
+// THREE.JS SCENE
+let scene=new THREE.Scene();
+let camera=new THREE.PerspectiveCamera(45,window.innerWidth/400,0.1,1000);
+let renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,400);
+document.getElementById("viewer").appendChild(renderer.domElement);
+
+// LIGHT
+scene.add(new THREE.AmbientLight(0xffffff,1));
+let light=new THREE.DirectionalLight(0xffffff,1);
+light.position.set(5,5,5);
+scene.add(light);
+
+// CAMERA
+camera.position.z=4;
+
+// CONTROLS
+let controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.autoRotate=true;
+controls.autoRotateSpeed=1.5;
+
+// LOAD 3D MODEL (Demo)
+let model;
+let loader=new THREE.GLTFLoader();
+loader.load(
+  "https://modelviewer.dev/shared-assets/models/Astronaut.glb", // demo model
+  gltf=>{
+    model=gltf.scene;
+    model.scale.set(1.5,1.5,1.5);
+    scene.add(model);
+  }
+);
+
+// COLOR CHANGE
+function changeColor(hex){
+  if(!model)return;
+  model.traverse(obj=>{
+    if(obj.isMesh)obj.material.color.setHex(hex);
+  });
+}
+
+// ANIMATION LOOP
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+</script>
+
+</body>
+</html>
